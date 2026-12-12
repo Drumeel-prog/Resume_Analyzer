@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Resume - AI Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="upload-container">
+    <div class="container">
+        <div class="upload-card">
+            <h1>Upload Your Resume</h1>
+            <p class="subtitle">Upload a PDF or DOCX file to get started with your resume analysis</p>
+
+            <form id="uploadForm" class="upload-form" enctype="multipart/form-data">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📄</div>
+                    <h3>Drag and drop your resume here</h3>
+                    <p>or</p>
+                    <button type="button" class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                        Choose File
+                    </button>
+                    <input type="file" id="fileInput" name="resume" accept=".pdf,.docx,.doc" hidden>
+                    <p class="file-info">Supported formats: PDF, DOCX (Max 16 MB)</p>
+                </div>
+
+                <div id="fileSelected" style="display: none;">
+                    <div class="selected-file">
+                        <span id="selectedFileName"></span>
+                        <button type="button" class="btn-clear" onclick="clearFile()">✕</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" id="submitBtn" style="display: none;">
+                    <span class="btn-text">Analyze Resume</span>
+                    <span class="spinner" id="spinner" style="display: none;"></span>
+                </button>
+            </form>
+
+            <!-- Progress Section -->
+            <div id="progressSection" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p id="progressText" class="progress-text">Uploading and analyzing your resume...</p>
+            </div>
+        </div>
+
+        <!-- Information Section -->
+        <div class="info-section">
+            <h2>About File Upload</h2>
+            <div class="info-grid">
+                <div class="info-box">
+                    <h4>📋 File Requirements</h4>
+                    <ul>
+                        <li>Format: PDF or DOCX</li>
+                        <li>Maximum size: 16 MB</li>
+                        <li>Clear text extraction required</li>
+                    </ul>
+                </div>
+                <div class="info-box">
+                    <h4>✅ What We Analyze</h4>
+                    <ul>
+                        <li>Skills for any profession (technical, medical, management, creative...)</li>
+                        <li>Resume sections presence</li>
+                        <li>Keyword relevance</li>
+                        <li>ATS compatibility</li>
+                    </ul>
+                </div>
+                <div class="info-box">
+                    <h4>🔒 Your Privacy</h4>
+                    <ul>
+                        <li>Files stored securely</li>
+                        <li>You can delete anytime</li>
+                        <li>No sharing with third parties</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const fileSelected = document.getElementById('fileSelected');
+    const uploadForm = document.getElementById('uploadForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const selectedFileName = document.getElementById('selectedFileName');
+
+    // Drag and drop events
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            handleFileSelect();
+        }
+    });
+
+    // File input change event
+    fileInput.addEventListener('change', handleFileSelect);
+
+    function handleFileSelect() {
+        if (fileInput.files.length > 0) {
+            const file = fileInput.files[0];
+            const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword'];
+            
+            if (!validTypes.includes(file.type)) {
+                alert('Invalid file type. Please upload a PDF or DOCX file.');
+                clearFile();
+                return;
+            }
+
+            if (file.size > 16 * 1024 * 1024) {
+                alert('File size exceeds 16 MB. Please choose a smaller file.');
+                clearFile();
+                return;
+            }
+
+            selectedFileName.textContent = file.name;
+            uploadArea.style.display = 'none';
+            fileSelected.style.display = 'block';
+            submitBtn.style.display = 'block';
+        }
+    }
+
+    // Upload form submission
+    uploadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        if (fileInput.files.length === 0) {
+            alert('Please select a file');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('resume', fileInput.files[0]);
+
+        submitBtn.disabled = true;
+        document.getElementById('spinner').style.display = 'inline-block';
+        document.querySelector('.btn-text').textContent = 'Processing...';
+        document.getElementById('progressSection').style.display = 'block';
+
+        try {
+            const response = await fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Redirect to results page
+                setTimeout(() => {
+                    window.location.href = `/results/${data.resume_id}`;
+                }, 500);
+            } else {
+                alert('Error: ' + (data.error || 'Upload failed'));
+                resetForm();
+            }
+        } catch (error) {
+            alert('Error uploading file: ' + error.message);
+            resetForm();
+        }
+    });
+
+    function resetForm() {
+        submitBtn.disabled = false;
+        document.getElementById('spinner').style.display = 'none';
+        document.querySelector('.btn-text').textContent = 'Analyze Resume';
+        document.getElementById('progressSection').style.display = 'none';
+    }
+});
+
+function clearFile() {
+    document.getElementById('fileInput').value = '';
+    document.getElementById('fileSelected').style.display = 'none';
+    document.getElementById('uploadArea').style.display = 'block';
+    document.getElementById('submitBtn').style.display = 'none';
+}
+</script>
+{% endblock %}

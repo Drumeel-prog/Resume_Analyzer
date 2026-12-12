@@ -1,0 +1,489 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Analysis Results - AI Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    <div class="container">
+        <div id="loadingSpinner" class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Loading analysis results...</p>
+        </div>
+
+        <div id="resultsContent" style="display: none;">
+            <!-- Header -->
+            <div class="results-header">
+                <div class="header-info">
+                    <h1 id="resumeTitle">Resume Analysis Results</h1>
+                    <p id="uploadedDate" class="subtitle"></p>
+                    <span id="professionBadge" class="profession-badge" style="display:none;"></span>
+                </div>
+                <div class="header-actions">
+                    <button onclick="downloadResume()" class="btn btn-secondary">📥 Download Original</button>
+                    <button onclick="goBack()" class="btn btn-secondary">← Back</button>
+                </div>
+            </div>
+
+            <!-- Scores Section -->
+            <section class="scores-section">
+                <div class="score-card primary">
+                    <h3>Overall Resume Score</h3>
+                    <div class="score-display">
+                        <div class="score-number" id="resumeScore">0</div>
+                        <div class="score-out-of">/100</div>
+                    </div>
+                    <div class="score-meter">
+                        <div class="score-bar" id="resumeScoreBar"></div>
+                    </div>
+                    <p id="scoreMessage" class="score-message"></p>
+                </div>
+
+                <div class="score-card">
+                    <h3>ATS Compatibility Score</h3>
+                    <div class="score-display">
+                        <div class="score-number" id="atsScore">0</div>
+                        <div class="score-out-of">/100</div>
+                    </div>
+                    <div class="score-meter">
+                        <div class="score-bar" id="atsScoreBar"></div>
+                    </div>
+                    <p id="atsMessage" class="score-message"></p>
+                </div>
+
+                <div class="score-card">
+                    <h3>Word Count</h3>
+                    <div class="score-display">
+                        <div class="score-number" id="wordCount">0</div>
+                        <div class="score-out-of">words</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Score Breakdown -->
+            <section class="breakdown-section">
+                <h2>Score Breakdown</h2>
+                <div class="breakdown-chart" id="breakdownChart">
+                    <!-- Will be populated by JS -->
+                </div>
+            </section>
+
+            <!-- Tabs Navigation -->
+            <div class="tabs-navigation">
+                <button class="tab-btn active" data-tab="improvements">💡 Improvements</button>
+                <button class="tab-btn" data-tab="skills">🎯 Skills</button>
+                <button class="tab-btn" data-tab="sections">📋 Sections</button>
+                <button class="tab-btn" data-tab="suggestions">💬 Suggestions</button>
+                <button class="tab-btn" data-tab="jobs">💼 Job Roles</button>
+            </div>
+
+            <!-- Improvements Tab (NEW) -->
+            <section class="tab-content active" id="improvements-tab">
+                <h2>Key Improvements to Reach 90+</h2>
+                <div id="improvementsContainer" class="improvements-container">
+                    <!-- Improvements will be populated here -->
+                </div>
+            </section>
+
+            <!-- Skills Tab -->
+            <section class="tab-content" id="skills-tab">
+                <h2>Detected Skills</h2>
+                <div id="skillsContainer" class="skills-container">
+                    <!-- Skills will be populated here -->
+                </div>
+            </section>
+
+            <!-- Sections Tab -->
+            <section class="tab-content" id="sections-tab">
+                <h2>Resume Sections Analysis</h2>
+                <div class="sections-grid" id="sectionsContainer">
+                    <!-- Sections will be populated here -->
+                </div>
+            </section>
+
+            <!-- Suggestions Tab -->
+            <section class="tab-content" id="suggestions-tab">
+                <h2>Professional Recommendations</h2>
+                <div id="atsIssuesContainer" class="ats-issues-container" style="margin-bottom: 30px;">
+                    <!-- ATS issues will be here -->
+                </div>
+                <div class="suggestions-list" id="suggestionsContainer">
+                    <!-- Suggestions will be populated here -->
+                </div>
+            </section>
+
+            <!-- Jobs Tab -->
+            <section class="tab-content" id="jobs-tab">
+                <h2>Recommended Job Roles</h2>
+                <div class="jobs-container" id="jobsContainer">
+                    <!-- Job recommendations will be populated here -->
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+let resumeData = null;
+const resumeId = '{{ resume_id }}';
+
+async function loadResults() {
+    try {
+        const response = await fetch(`/api/resume/${resumeId}`);
+        const data = await response.json();
+        
+        if (data.id) {
+            resumeData = data;
+            displayResults();
+        } else {
+            alert('Error loading results');
+        }
+    } catch (error) {
+        alert('Error loading results: ' + error.message);
+    }
+}
+
+function displayResults() {
+    document.getElementById('loadingSpinner').style.display = 'none';
+    document.getElementById('resultsContent').style.display = 'block';
+
+    // Update header
+    document.getElementById('resumeTitle').textContent = resumeData.filename;
+    document.getElementById('uploadedDate').textContent = new Date(resumeData.upload_date).toLocaleDateString();
+
+    // Show detected profession/field badge
+    const professionBadge = document.getElementById('professionBadge');
+    if (resumeData.detected_profession) {
+        professionBadge.textContent = '👤 Detected Profession: ' + resumeData.detected_profession;
+        professionBadge.style.display = 'inline-block';
+    } else {
+        professionBadge.style.display = 'none';
+    }
+
+    // Update scores
+    document.getElementById('resumeScore').textContent = resumeData.resume_score;
+    document.getElementById('atsScore').textContent = resumeData.ats_score;
+    document.getElementById('wordCount').textContent = resumeData.word_count;
+    
+    // Set score bar widths
+    document.getElementById('resumeScoreBar').style.width = resumeData.resume_score + '%';
+    document.getElementById('atsScoreBar').style.width = resumeData.ats_score + '%';
+    
+    // Set score colors and messages
+    setScoreMessage('resumeScore', 'scoreMessage', resumeData.resume_score);
+    setScoreMessage('atsScore', 'atsMessage', resumeData.ats_score);
+
+    // Display breakdown
+    displayBreakdown();
+    
+    // Display improvements
+    displayImprovements();
+    
+    // Display skills
+    displaySkills();
+    
+    // Display sections
+    displaySections();
+    
+    // Display ATS issues
+    displayATSIssues();
+    
+    // Display suggestions
+    displaySuggestions();
+    
+    // Display job recommendations
+    displayJobs();
+}
+
+function setScoreMessage(scoreId, messageId, score) {
+    let message = '';
+    let color = '';
+    
+    if (score >= 90) {
+        message = '🌟 Excellent! Ready to submit.';
+        color = '#4CAF50';
+    } else if (score >= 80) {
+        message = '👍 Very Good! Minor improvements needed.';
+        color = '#8BC34A';
+    } else if (score >= 70) {
+        message = '📈 Good! Follow suggestions to improve.';
+        color = '#FF9800';
+    } else if (score >= 60) {
+        message = '⚠️ Fair! Significant improvements recommended.';
+        color = '#FF6F00';
+    } else {
+        message = '🔴 Needs Work. Follow improvement suggestions.';
+        color = '#F44336';
+    }
+    
+    const element = document.getElementById(messageId);
+    element.textContent = message;
+    element.style.color = color;
+}
+
+function displayBreakdown() {
+    const breakdown = resumeData.score_breakdown;
+    const container = document.getElementById('breakdownChart');
+    
+    if (!breakdown || Object.keys(breakdown).length === 0) {
+        container.innerHTML = '<p>No breakdown data available</p>';
+        return;
+    }
+    
+    let html = '<div class="breakdown-items">';
+    
+    const labels = {
+        'skills': 'Skills',
+        'sections': 'Resume Sections',
+        'keywords': 'Keywords & Action Verbs',
+        'ats': 'ATS Optimization'
+    };
+    
+    for (const [key, value] of Object.entries(breakdown)) {
+        const label = labels[key] || key.charAt(0).toUpperCase() + key.slice(1);
+        const percentage = ((value / 100) * 100).toFixed(0);
+        html += `
+            <div class="breakdown-item">
+                <div class="breakdown-label">${label}</div>
+                <div class="breakdown-bar">
+                    <div class="breakdown-fill" style="width: ${percentage}%"></div>
+                </div>
+                <div class="breakdown-value">${value} points</div>
+            </div>
+        `;
+    }
+    
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function displayImprovements() {
+    const container = document.getElementById('improvementsContainer');
+    container.innerHTML = '';
+
+    if (!resumeData.improvements || resumeData.improvements.length === 0) {
+        container.innerHTML = '<p class="no-data">No improvements needed. Great job!</p>';
+        return;
+    }
+
+    resumeData.improvements.forEach((improvement, index) => {
+        const div = document.createElement('div');
+        div.className = 'improvement-card';
+        div.innerHTML = `
+            <div class="improvement-header">
+                <h3>${improvement.category}</h3>
+                <span class="improvement-priority">Priority ${index + 1}</span>
+            </div>
+            <div class="improvement-details">
+                <div class="improvement-row">
+                    <span class="label">Current:</span>
+                    <span class="value">${improvement.current}</span>
+                </div>
+                <div class="improvement-row">
+                    <span class="label">Target:</span>
+                    <span class="value">${improvement.target}</span>
+                </div>
+            </div>
+            <div class="improvement-recommendation">
+                <strong>Recommendation:</strong>
+                <p>${improvement.recommendation}</p>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function displaySkills() {
+    const container = document.getElementById('skillsContainer');
+    container.innerHTML = '';
+
+    if (!resumeData.detected_skills || Object.keys(resumeData.detected_skills).length === 0) {
+        container.innerHTML = '<p class="no-data">No skills detected. Add a comprehensive skills section to your resume.</p>';
+        return;
+    }
+
+    for (const [category, skills] of Object.entries(resumeData.detected_skills)) {
+        const categoryDiv = document.createElement('div');
+        categoryDiv.className = 'skill-category';
+        
+        const categoryTitle = document.createElement('h3');
+        const displayCategory = category.replace(/_/g, ' ').split(' ').map(word => 
+            word.charAt(0).toUpperCase() + word.slice(1)
+        ).join(' ');
+        categoryTitle.textContent = displayCategory;
+        categoryDiv.appendChild(categoryTitle);
+
+        const skillsList = document.createElement('div');
+        skillsList.className = 'skills-list';
+        
+        if (Array.isArray(skills)) {
+            skills.forEach(skill => {
+                const skillTag = document.createElement('span');
+                skillTag.className = 'skill-tag';
+                skillTag.textContent = skill;
+                skillsList.appendChild(skillTag);
+            });
+        }
+        
+        categoryDiv.appendChild(skillsList);
+        container.appendChild(categoryDiv);
+    }
+}
+
+function displaySections() {
+    const container = document.getElementById('sectionsContainer');
+    container.innerHTML = '';
+
+    const sections = {
+        'has_summary': { label: 'Professional Summary', icon: '📝' },
+        'has_contact_info': { label: 'Contact Information', icon: '📞' },
+        'has_education': { label: 'Education', icon: '🎓' },
+        'has_experience': { label: 'Work Experience', icon: '💼' },
+        'has_projects': { label: 'Projects', icon: '🚀' }
+    };
+
+    for (const [key, data] of Object.entries(sections)) {
+        const sectionDiv = document.createElement('div');
+        sectionDiv.className = 'section-item';
+        
+        const status = resumeData[key];
+        const statusClass = status ? 'present' : 'missing';
+        
+        sectionDiv.innerHTML = `
+            <div class="section-icon">${data.icon}</div>
+            <div class="section-content">
+                <h3>${data.label}</h3>
+                <p class="section-status ${statusClass}">
+                    ${status ? '✓ Present in resume' : '✗ Missing from resume'}
+                </p>
+            </div>
+        `;
+        
+        container.appendChild(sectionDiv);
+    }
+}
+
+function displayATSIssues() {
+    const container = document.getElementById('atsIssuesContainer');
+    container.innerHTML = '';
+
+    if (!resumeData.ats_issues || resumeData.ats_issues.length === 0) {
+        container.innerHTML = '<div class="ats-success"><h3>✓ No ATS Issues Found</h3><p>Your resume is optimized for ATS systems.</p></div>';
+        return;
+    }
+
+    const title = document.createElement('h3');
+    title.textContent = '⚠️ ATS Compatibility Issues';
+    title.className = 'ats-issues-title';
+    container.appendChild(title);
+
+    const list = document.createElement('div');
+    list.className = 'ats-issues-list';
+    
+    resumeData.ats_issues.forEach(issue => {
+        const item = document.createElement('div');
+        item.className = 'ats-issue-item';
+        item.innerHTML = `<span>▸</span> ${issue}`;
+        list.appendChild(item);
+    });
+    
+    container.appendChild(list);
+}
+
+function displaySuggestions() {
+    const container = document.getElementById('suggestionsContainer');
+    container.innerHTML = '';
+
+    if (resumeData.suggestions.length === 0) {
+        container.innerHTML = '<p class="no-data">No suggestions at this time. Keep improving!</p>';
+        return;
+    }
+
+    resumeData.suggestions.forEach((suggestion, index) => {
+        const suggestionDiv = document.createElement('div');
+        suggestionDiv.className = 'suggestion-item';
+        suggestionDiv.innerHTML = `
+            <div class="suggestion-number">${index + 1}</div>
+            <div class="suggestion-content">
+                <p>${suggestion}</p>
+            </div>
+        `;
+        container.appendChild(suggestionDiv);
+    });
+}
+
+function displayJobs() {
+    const container = document.getElementById('jobsContainer');
+    container.innerHTML = '';
+
+    if (!resumeData.job_recommendations || resumeData.job_recommendations.length === 0) {
+        container.innerHTML = '<p class="no-data">No job recommendations available. Add more skills or a clear job title to your resume to get recommendations for your profession.</p>';
+        return;
+    }
+
+    resumeData.job_recommendations.forEach(job => {
+        const jobDiv = document.createElement('div');
+        jobDiv.className = 'job-card';
+        
+        let matchColor = '#4CAF50';
+        let matchText = 'Excellent Match';
+        if (job.match_percentage < 75) {
+            matchColor = '#2196F3';
+            matchText = 'Good Match';
+        }
+        if (job.match_percentage < 50) {
+            matchColor = '#FF9800';
+            matchText = 'Partial Match';
+        }
+
+        const fieldLabel = job.field ? `<span class="job-field">${job.field}</span>` : '';
+        const matchedSkillsHtml = job.matched_skills && job.matched_skills.length > 0
+            ? `<div class="job-skills">
+                <p><strong>Matched Skills (${job.matched_skills.length}):</strong></p>
+                <div class="job-skills-list">
+                    ${job.matched_skills.map(skill => `<span class="job-skill">${skill}</span>`).join('')}
+                </div>
+            </div>`
+            : '<div class="job-skills"><p>Matches your detected profession/field.</p></div>';
+
+        jobDiv.innerHTML = `
+            <div class="job-header">
+                <h3>${job.title} ${fieldLabel}</h3>
+                <div class="job-match" style="background: ${matchColor}">
+                    <div class="match-value">${job.match_percentage}%</div>
+                    <div class="match-label">${matchText}</div>
+                </div>
+            </div>
+            ${matchedSkillsHtml}
+        `;
+        
+        container.appendChild(jobDiv);
+    });
+}
+
+// Tab functionality
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const tabName = this.getAttribute('data-tab');
+        
+        // Remove active class from all buttons and contents
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        // Add active class to clicked button and corresponding content
+        this.classList.add('active');
+        document.getElementById(tabName + '-tab').classList.add('active');
+    });
+});
+
+function downloadResume() {
+    window.location.href = `/api/download-pdf/${resumeId}`;
+}
+
+function goBack() {
+    window.location.href = '/';
+}
+
+// Load results on page load
+document.addEventListener('DOMContentLoaded', loadResults);
+</script>
+{% endblock %}

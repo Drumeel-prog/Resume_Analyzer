@@ -1,0 +1,115 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="chat-container">
+    <!-- Sidebar -->
+    <div class="chat-sidebar">
+        <div class="sidebar-header">
+            <button class="new-chat-btn" onclick="createNewChat()">
+                <span class="new-chat-icon">+</span>
+                <span>New Chat</span>
+            </button>
+        </div>
+
+        <div class="chat-history-list" id="chatHistoryList">
+            <!-- Chat sessions will be loaded here by JS -->
+        </div>
+
+        <div class="quick-actions">
+            <h3>Quick Actions</h3>
+            <button class="action-btn" onclick="insertQuickMessage('Help me improve my resume')">
+                <i class="icon">📝</i>
+                <span>Improve Resume</span>
+            </button>
+            <button class="action-btn" onclick="insertQuickMessage('How do I create a new resume?')">
+                <i class="icon">✨</i>
+                <span>Create Resume</span>
+            </button>
+            <button class="action-btn" onclick="insertQuickMessage('What skills should I add?')">
+                <i class="icon">💼</i>
+                <span>Skills Advice</span>
+            </button>
+            <button class="action-btn" onclick="insertQuickMessage('Interview tips for a tech role')">
+                <i class="icon">🎯</i>
+                <span>Interview Tips</span>
+            </button>
+            <button class="action-btn" onclick="insertQuickMessage('Ask me anything!')">
+                <i class="icon">❓</i>
+                <span>Ask Anything</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="chat-main">
+        <!-- Header -->
+        <div class="chat-header">
+            <div class="header-info">
+                <h1>AI Assistant</h1>
+                <p>Helping with resumes, careers, and any questions you have</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn-icon" title="Menu" id="sidebarToggle">☰</button>
+            </div>
+        </div>
+
+        <!-- Messages Container -->
+        <div class="chat-messages" id="chatMessages">
+            <!-- Welcome Message -->
+            <div class="message-group welcome-group">
+                <div class="assistant-message">
+                    <div class="message-avatar">
+                        <span class="avatar-icon">🤖</span>
+                    </div>
+                    <div class="message-content">
+                        <div class="message-text">
+                            <h3>Welcome to Resume Advisor! 👋</h3>
+                            <p>I'm your helpful AI assistant. I can help you with anything!</p>
+                            <p><strong>Examples:</strong></p>
+                            <ul style="margin: 10px 0; padding-left: 20px;">
+                                <li>📋 Resume analysis and improvement</li>
+                                <li>✨ Creating new resumes</li>
+                                <li>🎯 Career guidance and job advice</li>
+                                <li>💼 Interview preparation tips</li>
+                                <li>❓ Any general questions</li>
+                            </ul>
+                            <p><strong>Ask me anything! (I keep answers brief and focused)</strong></p>
+                            <p><strong>Just ask me anything about your resume or career!</strong></p>
+                        </div>
+                        <span class="message-time">Just now</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="chat-input-area">
+            <div class="chat-input-wrapper">
+                <textarea 
+                    id="messageInput" 
+                    class="chat-input" 
+                    placeholder="Ask about resume improvement, job matches, interview tips... Press Enter to send (Shift+Enter for new line)"
+                    rows="3"
+                ></textarea>
+                <button class="send-btn" onclick="sendMessage()" title="Send message (Ctrl+Enter)">
+                    <span>Send</span>
+                    <i class="icon">➤</i>
+                </button>
+            </div>
+            <div class="input-help-text">
+                💡 <strong>Tip:</strong> Press <strong>Enter</strong> to send • <strong>Shift+Enter</strong> for new line • Keep questions focused!
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Indicator -->
+<div id="loadingIndicator" class="loading-indicator" style="display: none;">
+    <div class="spinner"></div>
+    <p>Resume Advisor is thinking...</p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

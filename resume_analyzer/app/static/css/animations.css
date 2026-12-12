@@ -1,0 +1,191 @@
+/* ==========================================================================
+   ANIMATIONS — Login / Register / Profile polish
+   Fade + slide page loads, hover effects, animated input focus, subtle card
+   entrances, flash-message motion, and auth submit loading. This layer only
+   ADDS motion on top of the existing Editor's Desk theme — it never changes
+   colors, spacing, or layout.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------- */
+/* PAGE LOAD — fade + slide up                                            */
+/* ---------------------------------------------------------------------- */
+
+.auth-container,
+.dashboard-container {
+  animation: pageFadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pageFadeSlide {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------------------------------------------------------------------- */
+/* BUTTONS — soft sheen sweep + press feedback                            */
+/* ---------------------------------------------------------------------- */
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.55s var(--ease);
+  pointer-events: none;
+}
+
+.btn-primary:hover::after { left: 130%; }
+
+.btn-primary:active { transform: translateY(-1px) scale(0.99); }
+
+/* ---------------------------------------------------------------------- */
+/* INPUTS — hover tint + animated focus glow + label shift               */
+/* ---------------------------------------------------------------------- */
+
+.form-input {
+  transition:
+    border-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    background 0.25s var(--ease),
+    transform 0.25s var(--ease);
+}
+
+.form-input:hover { border-color: rgba(255, 255, 255, 0.22); }
+
+.form-input:focus {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 3px rgba(255, 59, 92, 0.15),
+    0 10px 26px -14px rgba(255, 59, 92, 0.45);
+}
+
+.form-label {
+  transition: color 0.25s var(--ease);
+}
+
+.form-group { position: relative; }
+
+/* Animated underline grows from the left while the field is focused */
+.form-group::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--crimson), var(--crimson-2));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease);
+  pointer-events: none;
+}
+
+.form-group:focus-within::after { transform: scaleX(1); }
+
+.form-group:focus-within .form-label { color: var(--crimson); }
+
+/* ---------------------------------------------------------------------- */
+/* CHECKBOX + LINK — gentle hover polish                                 */
+/* ---------------------------------------------------------------------- */
+
+.form-check {
+  cursor: pointer;
+  transition: color 0.2s var(--ease);
+}
+
+.form-check:hover { color: var(--text-hi); }
+
+.form-check input {
+  transition: transform 0.2s var(--spring);
+}
+
+.form-check input:hover { transform: scale(1.18); }
+
+.auth-link {
+  transition: color 0.2s var(--ease), text-shadow 0.2s var(--ease);
+}
+
+.auth-link:hover {
+  color: var(--crimson-2);
+  text-shadow: 0 0 18px rgba(255, 59, 92, 0.4);
+}
+
+/* ---------------------------------------------------------------------- */
+/* CARDS — staggered entrances + subtle hover lift                       */
+/* ---------------------------------------------------------------------- */
+
+.profile-grid .profile-card {
+  animation: authCardIn 0.6s var(--ease) backwards;
+}
+
+.profile-grid .profile-card:nth-child(2) { animation-delay: 0.12s; }
+
+.logout-card {
+  animation: authCardIn 0.6s var(--ease) backwards;
+}
+
+.profile-card {
+  transition: transform 0.35s var(--spring), border-color 0.3s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+.profile-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 26px 54px -28px rgba(0, 0, 0, 0.65);
+}
+
+/* ---------------------------------------------------------------------- */
+/* FLASH MESSAGES — smooth entrance, left accent, fade-out               */
+/* ---------------------------------------------------------------------- */
+
+.flash-message {
+  position: relative;
+  overflow: hidden;
+  animation: flashIn 0.45s var(--ease) both;
+}
+
+.flash-message::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--crimson);
+}
+
+.flash-success::before { background: var(--emerald); }
+
+.flash-message.out {
+  animation: flashOut 0.3s var(--ease) forwards;
+}
+
+@keyframes flashIn {
+  from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes flashOut {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-10px); }
+}
+
+/* ---------------------------------------------------------------------- */
+/* LOGIN <-> REGISTER — page-to-page transition                          */
+/* The current page slides up and fades out, then the destination page    */
+/* slides up and fades in via its existing pageFadeSlide entrance.        */
+/* ---------------------------------------------------------------------- */
+
+.auth-container.auth-leaving {
+  animation: authPageOut 0.3s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+  pointer-events: none;
+}
+
+@keyframes authPageOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to   { opacity: 0; transform: translateY(-18px) scale(0.985); }
+}

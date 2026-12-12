@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}AI Resume Analyzer - Home{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <h1>Resume Analyzer</h1>
+            <p class="hero-subtitle">Upload your resume and get instant AI-powered analysis with actionable insights</p>
+            <a href="{{ url_for('main.upload_page') }}" class="btn btn-primary btn-lg">
+                <i class="icon-upload"></i> Upload Your Resume
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <h2>What We Offer</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Resume Score</h3>
+                <p>Get a comprehensive score out of 100 based on skills, keywords, and sections</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Skill Detection</h3>
+                <p>Automatically detect skills from any profession - tech, healthcare, management, creative and more</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🚀</div>
+                <h3>ATS Score</h3>
+                <p>Check Applicant Tracking System compatibility and improve your chances</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💡</div>
+                <h3>Smart Suggestions</h3>
+                <p>Get personalized recommendations to improve your resume</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💼</div>
+                <h3>Job Recommendations</h3>
+                <p>Discover job roles that match your skills and experience</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Instant Analysis</h3>
+                <p>Get results in seconds with our powerful AI engine</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Understanding Scores Section -->
+<section class="scores-explained">
+    <div class="container">
+        <span class="section-eyebrow">SCORE GUIDE</span>
+        <h2>Overall Score vs ATS Score</h2>
+        <p class="section-lead">Two scores, two different questions. One tells you how good your resume is to a person — the other tells you whether software will ever let a person see it.</p>
+
+        <div class="score-compare-grid">
+            <div class="stamp compare-stamp">VS</div>
+            <div class="score-compare-card compare-overall">
+                <span class="score-tag">Overall Score</span>
+                <h3>Resume Quality Score</h3>
+                <div class="score-display">
+                    <div class="score-number">100</div>
+                    <div class="score-out-of">/100 pts</div>
+                </div>
+                <div class="score-meter">
+                    <div class="score-bar score-bar-crimson" style="width: 100%"></div>
+                </div>
+                <p>Measures the <strong>content quality</strong> of your resume — your skills, structure, keywords and writing style. It answers: <em>"How strong is this resume to a human recruiter?"</em></p>
+                <ul class="score-points">
+                    <li>Combined from 5 weighted components</li>
+                    <li>Focus: <strong>what</strong> you say in your resume</li>
+                    <li>Use it to guide content improvements</li>
+                </ul>
+            </div>
+            <div class="score-compare-card compare-ats">
+                <span class="score-tag">ATS Score</span>
+                <h3>ATS Compatibility Score</h3>
+                <div class="score-display">
+                    <div class="score-number">100</div>
+                    <div class="score-out-of">/100 pts</div>
+                </div>
+                <div class="score-meter">
+                    <div class="score-bar score-bar-emerald" style="width: 100%"></div>
+                </div>
+                <p>Measures how well an <strong>Applicant Tracking System</strong> — the software recruiters use to filter applicants — can read, parse and rank your resume. It answers: <em>"Will my resume survive the automated screen?"</em></p>
+                <ul class="score-points">
+                    <li>Independent check on machine readability</li>
+                    <li>Focus: <strong>how</strong> your resume is built and formatted</li>
+                    <li>Use it to pass the robot before impressing the human</li>
+                </ul>
+            </div>
+        </div>
+
+        <p class="score-note"><strong>Key difference:</strong> the Overall Score can be high while the ATS Score is low (great content, bad formatting) — and vice versa. Aim for both above 75, otherwise your strong content may never be seen.</p>
+
+        <h3 class="breakdown-subtitle">How the Overall Score is Broken Down</h3>
+        <div class="breakdown-chart score-breakdown-preview">
+            <div class="breakdown-item">
+                <div class="breakdown-label">Skills</div>
+                <div class="breakdown-bar"><div class="breakdown-fill" style="width: 25%"></div></div>
+                <div class="breakdown-value">25 points</div>
+            </div>
+            <div class="breakdown-item">
+                <div class="breakdown-label">Resume Sections</div>
+                <div class="breakdown-bar"><div class="breakdown-fill" style="width: 25%"></div></div>
+                <div class="breakdown-value">25 points</div>
+            </div>
+            <div class="breakdown-item">
+                <div class="breakdown-label">Keywords &amp; Action Verbs</div>
+                <div class="breakdown-bar"><div class="breakdown-fill" style="width: 20%"></div></div>
+                <div class="breakdown-value">20 points</div>
+            </div>
+            <div class="breakdown-item">
+                <div class="breakdown-label">ATS Optimization</div>
+                <div class="breakdown-bar"><div class="breakdown-fill" style="width: 20%"></div></div>
+                <div class="breakdown-value">20 points</div>
+            </div>
+            <div class="breakdown-item">
+                <div class="breakdown-label">Formatting</div>
+                <div class="breakdown-bar"><div class="breakdown-fill" style="width: 15%"></div></div>
+                <div class="breakdown-value">15 points</div>
+            </div>
+        </div>
+
+        <div class="breakdown-legend">
+            <div class="legend-card">
+                <span class="legend-index">01</span>
+                <h4>Skills — 25</h4>
+                <p>5 points for each skill category detected (technical, medical, management, creative, soft skills…), up to 5 categories. More variety of relevant skills earns more.</p>
+            </div>
+            <div class="legend-card">
+                <span class="legend-index">02</span>
+                <h4>Resume Sections — 25</h4>
+                <p>5 points each for Contact Info, Summary, Experience, Education and Projects. Missing any section costs you points.</p>
+            </div>
+            <div class="legend-card">
+                <span class="legend-index">03</span>
+                <h4>Keywords &amp; Action Verbs — 20</h4>
+                <p>Rewards action verbs (led, built, improved…), quantified impact metrics, and job-relevant keywords that recruiters search for.</p>
+            </div>
+            <div class="legend-card">
+                <span class="legend-index">04</span>
+                <h4>ATS Optimization — 20</h4>
+                <p>Your ATS Score scaled to 20 points (ATS 100/100 = 20 points). This is where the two scores connect.</p>
+            </div>
+            <div class="legend-card">
+                <span class="legend-index">05</span>
+                <h4>Formatting — 15</h4>
+                <p>Content length, contact details, structure (line breaks, bullets, sentences) and overall readability of the document.</p>
+            </div>
+            <div class="legend-card legend-total">
+                <span class="legend-index">Σ</span>
+                <h4>Total — 100</h4>
+                <p>All five components add up to a maximum of 100 points (capped at 100).</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works">
+    <div class="container">
+        <h2>How It Works</h2>
+        <div class="steps-grid">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Upload Resume</h3>
+                <p>Upload your resume in PDF or DOCX format</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>AI Analysis</h3>
+                <p>Our AI analyzes your resume for skills and quality</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Get Insights</h3>
+                <p>Receive detailed analysis and improvement suggestions</p>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3>Improve & Succeed</h3>
+                <p>Apply recommendations and land your dream job</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Analyses Section -->
+{% if recent_resumes %}
+<section class="recent-section">
+    <div class="container">
+        <h2>Recent Analyses</h2>
+        <div class="recent-grid">
+            {% for resume in recent_resumes %}
+            <div class="recent-card">
+                <div class="recent-header">
+                    <h3>{{ resume.original_filename }}</h3>
+                    <span class="score-badge" data-score="{{ resume.resume_score }}">
+                        {{ resume.resume_score }}/100
+                    </span>
+                </div>
+                <div class="recent-info">
+                    <p><strong>ATS Score:</strong> {{ resume.ats_score }}/100</p>
+                    <p><strong>Uploaded:</strong> {{ resume.upload_date.strftime('%Y-%m-%d %H:%M') }}</p>
+                </div>
+                <a href="{{ url_for('main.results', resume_id=resume.id) }}" class="btn btn-small">View Details</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<script>
+// Apply background color to score badges based on data-score attribute
+document.addEventListener('DOMContentLoaded', function() {
+    const badges = document.querySelectorAll('[data-score]');
+    badges.forEach(badge => {
+        const score = parseInt(badge.getAttribute('data-score'));
+        if (score >= 75) {
+            badge.style.background = '#4CAF50';
+        } else if (score >= 50) {
+            badge.style.background = '#2196F3';
+        } else {
+            badge.style.background = '#FF9800';
+        }
+    });
+});
+</script>
+
+{% endblock %}
